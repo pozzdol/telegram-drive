@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"telegram-drive/app/utils/tgclient"
 )
 
 // garbageAge is how long the message of a deleted or overwritten object stays in Telegram.
@@ -108,6 +110,13 @@ func (c *Controller) CheckMissing() (missing int, err error) {
 		msgs, err := c.ids(`SELECT DISTINCT msg_id FROM s3_objects WHERE msg_id > $1 ORDER BY msg_id LIMIT 100`, after)
 		if err != nil || len(msgs) == 0 {
 			return missing, err
+		}
+		if after > 0 {
+			select {
+			case <-c.Ctx.Done():
+				return missing, c.Ctx.Err()
+			case <-time.After(tgclient.PresentPause):
+			}
 		}
 		after = msgs[len(msgs)-1]
 		present, err := c.TG.Present(c.Ctx, msgs)

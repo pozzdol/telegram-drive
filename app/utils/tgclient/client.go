@@ -11,6 +11,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"strings"
+	"time"
 
 	tdlog "github.com/gotd/log"
 	"github.com/gotd/td/session"
@@ -29,7 +30,9 @@ type Client struct {
 	client  *telegram.Client
 	api     *tg.Client
 	channel *tg.InputChannel
-	reads   floodGate // for upload.getFile, which Telegram limits per account
+	// Telegram limits each method on its own.
+	reads    floodGate // upload.getFile
+	messages floodGate // channels.getMessages
 
 	// OnNewChannel is called with the Bot-API style id (-100…) of a storage channel this client
 	// created because none was configured, so the caller can remember it.
@@ -181,13 +184,25 @@ func (c *Client) Upload(ctx context.Context, r io.Reader, name string, size int6
 // ErrMissing: the message is gone from the storage channel (deleted in Telegram).
 var ErrMissing = errors.New("message no longer in the storage channel")
 
+// PresentPause is how long to wait between two calls of Present when checking many messages:
+// a quick series of them makes Telegram refuse the method for half a minute, opening files too.
+const PresentPause = 3 * time.Second
+
+func (c *Client) getMessages(ctx context.Context, ids []tg.InputMessageClass) (res tg.MessagesMessagesClass, err error) {
+	err = c.messages.do(ctx, func() (err error) {
+		res, err = c.api.ChannelsGetMessages(ctx, &tg.ChannelsGetMessagesRequest{Channel: c.channel, ID: ids})
+		return err
+	})
+	return res, err
+}
+
 // Present reports, for up to 100 message ids, which still hold a file in the channel.
 func (c *Client) Present(ctx context.Context, msgIDs []int) (map[int]bool, error) {
 	ids := make([]tg.InputMessageClass, len(msgIDs))
 	for i, id := range msgIDs {
 		ids[i] = &tg.InputMessageID{ID: id}
 	}
-	res, err := c.api.ChannelsGetMessages(ctx, &tg.ChannelsGetMessagesRequest{Channel: c.channel, ID: ids})
+	res, err := c.getMessages(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -210,10 +225,7 @@ func (c *Client) Present(ctx context.Context, msgIDs []int) (map[int]bool, error
 }
 
 func (c *Client) Open(ctx context.Context, msgID int, parallel int) (io.ReadSeeker, error) {
-	res, err := c.api.ChannelsGetMessages(ctx, &tg.ChannelsGetMessagesRequest{
-		Channel: c.channel,
-		ID:      []tg.InputMessageClass{&tg.InputMessageID{ID: msgID}},
-	})
+	res, err := c.getMessages(ctx, []tg.InputMessageClass{&tg.InputMessageID{ID: msgID}})
 	if err != nil {
 		return nil, fmt.Errorf("get message: %w", err)
 	}

@@ -70,7 +70,7 @@ func (g *floodGate) do(ctx context.Context, request func() error) error {
 		g.mu.Lock()
 		if t := time.Now().Add(max(d, time.Second)); t.After(g.until) {
 			g.until = t
-			log.Printf("telegram: %v; downloads wait %s", err, d)
+			log.Printf("telegram: %v; waiting %s", err, d)
 		}
 		g.mu.Unlock()
 	}
