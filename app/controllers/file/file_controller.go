@@ -183,6 +183,13 @@ func (c Controller) checkAll() (missing int, err error) {
 	}
 	rows.Close()
 	for start := 0; start < len(msgs); start += 100 {
+		if start > 0 {
+			select {
+			case <-c.Ctx.Done():
+				return missing, c.Ctx.Err()
+			case <-time.After(tgclient.PresentPause):
+			}
+		}
 		batch := msgs[start:min(start+100, len(msgs))]
 		present, err := c.TG.Present(c.Ctx, batch)
 		if err != nil {

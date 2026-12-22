@@ -20,6 +20,7 @@ type App struct {
 	Origin    string // UI origin allowed by CORS
 	BotToken  string // Telegram bot for "Log in with Telegram"; empty disables it
 	BotName   string
+	S3Master  []byte // the secrets of S3 access keys are derived from it
 }
 
 // AuthedHandler is a handler behind auth.Controller.Secure; uid is the logged-in user.

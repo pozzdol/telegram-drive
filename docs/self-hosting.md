@@ -108,6 +108,7 @@ Add the custom domain `drive.example.com` to the Pages project. On Vercel the se
 
 - `.env`: your Telegram API credentials.
 - `data/telegram.session`: full access to the Telegram account. Never commit or share it.
+- `data/s3.key`: the secrets of [S3](s3.md) access keys are derived from it.
 - The PostgreSQL database: folders, file names and users. Back it up (`pg_dump`): without it the files are still in the channel, but you lose their names and folders.
 
 `data/uploads/` holds chunks while an upload is in progress and `data/thumbs/` holds previews. Both are rebuilt as needed.
@@ -129,5 +130,5 @@ If a file's message is deleted in the channel itself, the drive keeps its record
 
 - Downloads fetch 8 chunks of 1 MiB in parallel, and uploads to Telegram use 8 threads. Speed is then limited by the server's own connection: on a ~3.6 MB/s home line, a 1 GB file takes about 5 minutes each way. On a VPS with a faster line it gets much quicker.
 - During an upload, the server needs free disk space at least as large as the file (`data/uploads/`).
-- Files are limited to 2 GB (4 GB with Premium). There is no automatic `FLOOD_WAIT` handling.
+- Files are limited to 2 GB (4 GB with Premium). When Telegram asks to slow down (`FLOOD_WAIT`), downloads and S3 writes wait up to a minute or half a minute; the uploads of the web UI just try again twice.
 - Cloudflare's terms discourage serving large amounts of video or file traffic through its CDN and Tunnel. For heavy personal use this is usually fine, but it is a risk.

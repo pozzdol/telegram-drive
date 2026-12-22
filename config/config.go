@@ -13,7 +13,8 @@ type Config struct {
 	Host             string
 	Port             string
 	DataDir          string
-	MaxUploadMB      int64 // 2000 for a normal Telegram account, 4000 for Premium
+	S3Port           string // optional: serve the S3 API on this port
+	MaxUploadMB      int64  // 2000 for a normal Telegram account, 4000 for Premium
 	DatabaseURL      string
 	AllowedOrigin    string // UI origin allowed by CORS, e.g. https://drive.example.com
 	TelegramBotToken string // optional: enables "Log in with Telegram" (token from @BotFather)
@@ -28,6 +29,7 @@ type Config struct {
 func (c Config) SessionPath() string { return filepath.Join(c.DataDir, "telegram.session") }
 func (c Config) UploadDir() string   { return filepath.Join(c.DataDir, "uploads") }
 func (c Config) ThumbDir() string    { return filepath.Join(c.DataDir, "thumbs") }
+func (c Config) S3KeyPath() string   { return filepath.Join(c.DataDir, "s3.key") }
 
 // ChannelIDPath holds the id of the storage channel the server created itself, when
 // TELEGRAM_CHANNEL_ID is not set.
@@ -48,6 +50,7 @@ func Load() (Config, error) {
 		Host:             env("HOST", "127.0.0.1"), // 0.0.0.0 only when nothing on this machine proxies it
 		Port:             env("PORT", "8080"),
 		DataDir:          env("DATA_DIR", "data"),
+		S3Port:           os.Getenv("S3_PORT"),
 		AllowedOrigin:    os.Getenv("ALLOWED_ORIGIN"),
 		TelegramBotToken: os.Getenv("TELEGRAM_BOT_TOKEN"),
 		TelegramBotName:  strings.TrimPrefix(os.Getenv("TELEGRAM_BOT_USERNAME"), "@"),
