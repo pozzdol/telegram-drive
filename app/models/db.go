@@ -145,7 +145,7 @@ ALTER TABLE folders ADD COLUMN IF NOT EXISTS guest_name text;
 ALTER TABLE uploads ADD COLUMN IF NOT EXISTS guest text;      -- guest session token hash
 ALTER TABLE uploads ADD COLUMN IF NOT EXISTS guest_name text;
 ALTER TABLE uploads ADD COLUMN IF NOT EXISTS link_item uuid;  -- whose link quota it counts against
-` + versionsSchema + strings.ReplaceAll(liveSchema, "BYTES", "bytea") + `
+` + versionsSchema + strings.ReplaceAll(liveSchema, "BYTES", "bytea") + strings.ReplaceAll(s3Schema, "BINARY", `"C"`) + `
 -- Documents edited in the app: when the content last changed (NULL = never; created_at then).
 ALTER TABLE files ADD COLUMN IF NOT EXISTS updated_at bigint;
 -- A document's pictures folder (<name>.assets): hidden from listings, reached through the document.

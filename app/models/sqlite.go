@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS comments (
 	created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 CREATE INDEX IF NOT EXISTS comments_file ON comments(file_id, created_at);
-` + versionsSchema + strings.ReplaceAll(liveSchema, "BYTES", "BLOB")
+` + versionsSchema + strings.ReplaceAll(liveSchema, "BYTES", "BLOB") + s3Schema
 
 // sqliteColumns are columns added after SQLite support shipped (see Open).
 var sqliteColumns = []string{

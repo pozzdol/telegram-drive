@@ -42,6 +42,7 @@ app/controllers/file/           download (Range), previews, gallery, rename/move
 app/controllers/upload/         chunked uploads and background send to Telegram
 app/controllers/share/          sharing with accounts, public links, access log
 app/controllers/comment/        comments on files and owner notifications
+app/controllers/s3/             S3-compatible API on its own port (docs/s3.md)
 app/models/                     PostgreSQL schema, row structs, shared queries
 app/utils/tgclient/             Telegram client (MTProto) and parallel chunk reader
 app/utils/thumb/                image thumbnails, EXIF orientation and date

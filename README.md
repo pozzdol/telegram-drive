@@ -150,6 +150,7 @@ That is being designed in [docs/federation.md](docs/federation.md). Comments are
 | --- | --- |
 | [Self-hosting by hand](docs/self-hosting.md) | Requirements, configuration, split deployment, keeping secrets, known limits |
 | [Sharing, links, comments and the trash](docs/sharing.md) | Who can do what |
+| [S3 API for backups](docs/s3.md) | Let other apps keep a second copy here with rclone, restic or the AWS CLI |
 | [API](docs/api.md) | Every endpoint, and the chunked upload protocol |
 | [Development](docs/development.md) | Running from source, project layout, checks before a pull request |
 | [Federation (draft)](docs/federation.md) | Sharing between servers |

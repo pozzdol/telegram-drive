@@ -108,6 +108,7 @@ Add the custom domain `drive.example.com` to the Pages project. On Vercel the se
 
 - `.env`: your Telegram API credentials.
 - `data/telegram.session`: full access to the Telegram account. Never commit or share it.
+- `data/s3.key`: the secrets of [S3](s3.md) access keys are derived from it.
 - The PostgreSQL database: folders, file names and users. Back it up (`pg_dump`): without it the files are still in the channel, but you lose their names and folders.
 
 `data/uploads/` holds chunks while an upload is in progress and `data/thumbs/` holds previews. Both are rebuilt as needed.
