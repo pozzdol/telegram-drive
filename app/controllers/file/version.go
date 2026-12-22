@@ -174,10 +174,14 @@ func (c Controller) save(ctx context.Context, uid string, f models.File, old int
 		return cur, errConflict
 	}
 	// A file uploaded and never edited has no versions yet: its upload becomes the first one.
+	// PostgreSQL rounds created_at to the nearest second, so it can be a second ahead of now;
+	// capped, or the first version would sort as newer than this save.
 	if _, err := tx.Exec(`INSERT INTO file_versions (id, file_id, msg_id, size, created_at, saved_at, saved_by, guest_name)
-		SELECT $1, id, $2, $3, created_at, created_at, CASE WHEN guest_name IS NULL THEN user_id END, guest_name FROM files
-		WHERE id = $4 AND NOT EXISTS (SELECT 1 FROM file_versions WHERE file_id = $4)`,
-		models.NewID(), old, f.Size, f.ID); err != nil {
+		SELECT $1, id, $2, $3, t, t, author, guest_name FROM (
+			SELECT id, guest_name, CASE WHEN created_at > $5 THEN $5 ELSE created_at END AS t,
+				CASE WHEN guest_name IS NULL THEN user_id END AS author FROM files WHERE id = $4) f
+		WHERE NOT EXISTS (SELECT 1 FROM file_versions WHERE file_id = $4)`,
+		models.NewID(), old, f.Size, f.ID, now); err != nil {
 		return 0, err
 	}
 	var last struct {
